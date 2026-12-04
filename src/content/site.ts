@@ -1,0 +1,15 @@
+export const site = {
+  name: 'BIO Soluciones Tecnológicas',
+  shortName: 'BIO',
+  url: 'https://bio.com.py',
+  email: 'jacosta@bio.com.py',
+  phone: '+595 986 355113',
+  phoneHref: 'tel:+595986355113',
+  whatsapp: 'https://wa.me/595986355113',
+  address: 'Capiatá, Paraguay',
+  locality: 'Capiatá',
+  country: 'Paraguay',
+  hours: 'Atención 24/7 para urgencias',
+  facebook: 'https://www.facebook.com/biosolucionespy',
+  instagram: 'https://www.instagram.com/biosolucionespy',
+} as const;

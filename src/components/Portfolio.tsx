@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { TranslationDict } from '../context/translations';
 import { Reveal } from './Reveal';
@@ -221,6 +222,16 @@ export const Portfolio: React.FC = () => {
               </article>
             </Reveal>
           ))}
+        </div>
+
+        <div className="text-center mt-10">
+          <Link
+            to="/proyectos/"
+            className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 text-primary dark:text-indigo-300 text-xs font-bold no-underline transition-colors"
+          >
+            Ver todos los proyectos
+            <i className="fas fa-arrow-right text-[10px]" />
+          </Link>
         </div>
       </div>
     </section>

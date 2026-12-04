@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguages } from '../context/translations';
 import { scrollToSection } from '../utils/scroll';
@@ -143,6 +143,14 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
   const navLinkClass =
     'nav-link block py-2.5 px-3.5 md:py-2 md:px-3 text-sm font-semibold rounded-xl text-dark/90 dark:text-slate-200 hover:text-primary dark:hover:text-white hover:bg-primary/8 dark:hover:bg-white/[0.06] transition-colors no-underline whitespace-nowrap';
 
+  const primaryLinks = [
+    { label: t('nav_home'), to: '/' },
+    { label: t('nav_about'), to: '/nosotros/' },
+    { label: t('nav_services'), to: '/servicios/' },
+    { label: t('nav_portfolio'), to: '/proyectos/' },
+    { label: t('nav_resources'), to: '/recursos/' },
+  ];
+
   return (
     <header
       className={`header fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${
@@ -183,26 +191,20 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
                 : 'hidden'
             }`}
           >
-            <li className="w-full md:w-auto">
-              <a href="#home" onClick={(e) => navigateToSection(e, 'home')} className={navLinkClass}>
-                {t('nav_home')}
-              </a>
-            </li>
-            <li className="w-full md:w-auto">
-              <a href="#about" onClick={(e) => navigateToSection(e, 'about')} className={navLinkClass}>
-                {t('nav_about')}
-              </a>
-            </li>
-            <li className="w-full md:w-auto">
-              <a href="#services" onClick={(e) => navigateToSection(e, 'services')} className={navLinkClass}>
-                {t('nav_services')}
-              </a>
-            </li>
-            <li className="w-full md:w-auto">
-              <a href="#portfolio" onClick={(e) => navigateToSection(e, 'portfolio')} className={navLinkClass}>
-                {t('nav_portfolio')}
-              </a>
-            </li>
+            {primaryLinks.map((link) => (
+              <li key={link.to} className="w-full md:w-auto">
+                <Link
+                  to={link.to}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setAppsDropdownOpen(false);
+                  }}
+                  className={navLinkClass}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
 
             {/* Grouped Apps Dropdown (Premium BIOSHOP first, then Free tools) */}
             <li ref={appsRef} className="dropdown relative w-full md:w-auto">
@@ -308,22 +310,32 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
                 </div>
 
                 <div className="mt-2 pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
-                  <a
-                    href="#tools"
-                    onClick={(e) => navigateToSection(e, 'tools')}
+                  <Link
+                    to="/herramientas/"
+                    onClick={() => {
+                      setAppsDropdownOpen(false);
+                      setMobileMenuOpen(false);
+                    }}
                     className="flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-primary hover:text-primary-dark dark:text-indigo-400 no-underline transition-colors"
                   >
                     <span>{t('apps_view_all')}</span>
                     <i className="fas fa-arrow-right text-[10px]" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </li>
 
             <li className="w-full md:w-auto">
-              <a href="#contact" onClick={(e) => navigateToSection(e, 'contact')} className={navLinkClass}>
+              <Link
+                to="/contacto/"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAppsDropdownOpen(false);
+                }}
+                className={navLinkClass}
+              >
                 {t('nav_contact')}
-              </a>
+              </Link>
             </li>
 
             <li className="hidden md:block h-5 w-px bg-slate-200/80 dark:bg-white/[0.1] mx-1" aria-hidden="true" />

@@ -1,12 +1,35 @@
 import React, { useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { CursorGlow } from './components/CursorGlow';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
+import { FaqPage } from './pages/FaqPage';
+import { GuideDetailPage } from './pages/GuideDetailPage';
 import { Home } from './pages/Home';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ResourcesPage } from './pages/ResourcesPage';
+import { ServiceDetailPage } from './pages/ServiceDetailPage';
+import { ServicesPage } from './pages/ServicesPage';
 import { TermsAndConditions } from './pages/TermsAndConditions';
+import { ToolsPage } from './pages/ToolsPage';
+
+const ScrollToTop: React.FC = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
+  return null;
+};
 
 const App: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -45,12 +68,24 @@ const App: React.FC = () => {
         </div>
 
         <Header scrolled={scrolled} />
+        <ScrollToTop />
 
         <main className="relative z-10 flex flex-col flex-grow">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/servicios" element={<ServicesPage />} />
+            <Route path="/servicios/:slug" element={<ServiceDetailPage />} />
+            <Route path="/proyectos" element={<ProjectsPage />} />
+            <Route path="/proyectos/:slug" element={<ProjectDetailPage />} />
+            <Route path="/nosotros" element={<AboutPage />} />
+            <Route path="/contacto" element={<ContactPage />} />
+            <Route path="/preguntas-frecuentes" element={<FaqPage />} />
+            <Route path="/recursos" element={<ResourcesPage />} />
+            <Route path="/recursos/:slug" element={<GuideDetailPage />} />
+            <Route path="/herramientas" element={<ToolsPage />} />
             <Route path="/privacidad" element={<PrivacyPolicy />} />
             <Route path="/terminos" element={<TermsAndConditions />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
 

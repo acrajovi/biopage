@@ -4,6 +4,7 @@ export interface TranslationDict {
   nav_process: string;
   nav_services: string;
   nav_portfolio: string;
+  nav_resources: string;
   nav_products: string;
   nav_apps: string;
   nav_faq: string;
@@ -231,6 +232,7 @@ export const translations: Record<SupportedLanguages, TranslationDict> = {
     nav_process: "Proceso",
     nav_services: "Servicios",
     nav_portfolio: "Proyectos",
+    nav_resources: "Recursos",
     nav_products: "Productos",
     nav_apps: "Apps",
     nav_faq: "FAQ",
@@ -454,6 +456,7 @@ export const translations: Record<SupportedLanguages, TranslationDict> = {
     nav_process: "Process",
     nav_services: "Services",
     nav_portfolio: "Projects",
+    nav_resources: "Resources",
     nav_products: "Products",
     nav_apps: "Apps",
     nav_faq: "FAQ",
@@ -677,6 +680,7 @@ export const translations: Record<SupportedLanguages, TranslationDict> = {
     nav_process: "Processo",
     nav_services: "Serviços",
     nav_portfolio: "Projetos",
+    nav_resources: "Recursos",
     nav_products: "Produtos",
     nav_apps: "Apps",
     nav_faq: "FAQ",

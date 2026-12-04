@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
-export const Contact: React.FC = () => {
+interface ContactProps {
+  showHeader?: boolean;
+}
+
+export const Contact: React.FC<ContactProps> = ({ showHeader = true }) => {
   const { t } = useLanguage();
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
@@ -49,14 +53,16 @@ export const Contact: React.FC = () => {
   return (
     <section className="contact py-20 sm:py-24 px-4 sm:px-6 md:px-12 relative" id="contact">
       <div className="container max-w-7xl mx-auto">
-        <div className="section-header text-center mb-12 sm:mb-16 max-w-3xl mx-auto">
-          <span className="section-tag inline-block py-1.5 px-4 rounded-full text-xs font-bold border border-primary/20 bg-primary/10 text-primary uppercase tracking-wider mb-4">
-            {t('contact_tag')}
-          </span>
-          <h2 className="section-title text-3xl md:text-4xl font-extrabold text-dark dark:text-white leading-tight">
-            {t('contact_title')}
-          </h2>
-        </div>
+        {showHeader && (
+          <div className="section-header text-center mb-12 sm:mb-16 max-w-3xl mx-auto">
+            <span className="section-tag inline-block py-1.5 px-4 rounded-full text-xs font-bold border border-primary/20 bg-primary/10 text-primary uppercase tracking-wider mb-4">
+              {t('contact_tag')}
+            </span>
+            <h2 className="section-title text-3xl md:text-4xl font-extrabold text-dark dark:text-white leading-tight">
+              {t('contact_title')}
+            </h2>
+          </div>
+        )}
 
         <div className="contact-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
           {/* Info Column */}

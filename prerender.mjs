@@ -1,11 +1,15 @@
 /**
  * Prerender del sitio BIO. Se ejecuta después de los dos builds de Vite.
  * Toma el index.html generado y sustituye el <div id="root"> vacío por el
- * HTML real de cada ruta, de modo que Google reciba contenido sin ejecutar JS.
+ * HTML real de cada ruta, de modo que Google y AdSense reciban contenido
+ * sin ejecutar JS.
+ *
+ * La lista de rutas y sus metadatos vive en src/content/routes.ts y se
+ * exporta desde el bundle SSR, así no hay dos fuentes de verdad.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { render } from './dist-ssr/entry-server.js';
+import { render, routes, notFoundRoute } from './dist-ssr/entry-server.js';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -14,79 +18,146 @@ const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
 const SITE = 'https://bio.com.py';
 
-const routes = [
-  {
-    path: '/',
-    file: 'index.html',
-    title: 'BIO Soluciones Tecnológicas | Software, ERP SIFEN & Web en Paraguay',
-    description:
-      'ERP SaaS con facturación electrónica SIFEN (BIOSHOP), desarrollo web/móvil y utilidades gratuitas: Datos RUC Py, Calcular BTU y QR & Links.',
-  },
-  {
-    path: '/privacidad',
-    file: 'privacidad/index.html',
-    title: 'Política de Privacidad | BIO Soluciones Tecnológicas',
-    description:
-      'Cómo BIO Soluciones Tecnológicas recopila, utiliza y protege los datos de los visitantes de bio.com.py y de sus herramientas gratuitas.',
-  },
-  {
-    path: '/terminos',
-    file: 'terminos/index.html',
-    title: 'Términos y Condiciones | BIO Soluciones Tecnológicas',
-    description:
-      'Condiciones de uso de bio.com.py, sus servicios de desarrollo de software y las herramientas gratuitas de BIO Soluciones Tecnológicas.',
-  },
-];
+const escapeHtml = (value) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
-const setMeta = (html, selector, value) => html.replace(selector, value);
+const fileFor = (routePath) =>
+  routePath === '/' ? 'index.html' : `${routePath.replace(/^\//, '')}index.html`;
 
-for (const route of routes) {
-  const canonical = `${SITE}${route.path === '/' ? '/' : route.path}`;
+const replaceOnce = (html, regex, value, label) => {
+  if (!regex.test(html)) {
+    throw new Error(`No se encontró el bloque ${label} en index.html`);
+  }
+  return html.replace(regex, value);
+};
+
+const countText = (html) =>
+  html
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim().length;
+
+const buildPage = (route) => {
+  const canonical = `${SITE}${route.path}`;
+  const title = escapeHtml(route.title);
+  const description = escapeHtml(route.description);
+
   let html = template.replace(
     '<div id="root"></div>',
     () => `<div id="root">${render(route.path)}</div>`,
   );
 
-  html = setMeta(html, /<title>[\s\S]*?<\/title>/, `<title>${route.title}</title>`);
-  html = setMeta(
+  html = replaceOnce(html, /<title>[\s\S]*?<\/title>/, `<title>${title}</title>`, 'title');
+  html = replaceOnce(
     html,
-    /(<meta\s+name="description"\s+content=")[\s\S]*?("\s*\/>)/,
-    `$1${route.description}$2`,
+    /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
+    `<meta name="description" content="${description}" />`,
+    'description',
   );
-  html = setMeta(
+  html = replaceOnce(
     html,
-    /(<link\s+rel="canonical"\s+href=")[\s\S]*?("\s*\/>)/,
-    `$1${canonical}$2`,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+    `<link rel="canonical" href="${canonical}" />`,
+    'canonical',
   );
-  html = setMeta(html, /(<meta\s+property="og:url"\s+content=")[\s\S]*?("\s*\/>)/, `$1${canonical}$2`);
-  html = setMeta(html, /(<meta\s+property="og:title"\s+content=")[\s\S]*?("\s*\/>)/, `$1${route.title}$2`);
-  html = setMeta(
+  html = replaceOnce(
     html,
-    /(<meta\s+property="og:description"\s+content=")[\s\S]*?("\s*\/>)/,
-    `$1${route.description}$2`,
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:type" content="${route.type}" />`,
+    'og:type',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:url" content="${canonical}" />`,
+    'og:url',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:title" content="${title}" />`,
+    'og:title',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:description" content="${description}" />`,
+    'og:description',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:title" content="${title}" />`,
+    'twitter:title',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:description" content="${description}" />`,
+    'twitter:description',
   );
 
-  const out = path.join(DIST, route.file);
+  if (route.noindex) {
+    html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/, '');
+    html = replaceOnce(
+      html,
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/,
+      '<meta name="robots" content="noindex, follow" />',
+      'robots',
+    );
+  }
+
+  if (route.schema.length > 0) {
+    const schemaTags = route.schema
+      .map((schema) => `<script type="application/ld+json">${JSON.stringify(schema)}</script>`)
+      .join('\n  ');
+    html = html.replace('</head>', `  ${schemaTags}\n</head>`);
+  }
+
+  return html;
+};
+
+for (const route of routes) {
+  const html = buildPage(route);
+  const out = path.join(DIST, fileFor(route.path));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
-  const textLength =
-    html
-      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ').length;
-  console.log(`prerender ${route.path} -> ${route.file} (${Math.round(textLength)} chars de texto)`);
+  console.log(`prerender ${route.path} -> ${fileFor(route.path)} (${countText(html)} chars de texto)`);
 }
+
+// 404 real: se sirve con ErrorDocument y no se indexa.
+const notFoundHtml = buildPage(notFoundRoute);
+fs.writeFileSync(path.join(DIST, '404.html'), notFoundHtml);
+console.log(`prerender ${notFoundRoute.path} -> 404.html (${countText(notFoundHtml)} chars de texto)`);
 
 const today = new Date().toISOString().slice(0, 10);
-const sitemapPath = path.join(DIST, 'sitemap.xml');
-if (fs.existsSync(sitemapPath)) {
-  const sitemap = fs.readFileSync(sitemapPath, 'utf8').replace(
-    /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g,
-    `<lastmod>${today}</lastmod>`,
-  );
-  fs.writeFileSync(sitemapPath, sitemap);
-}
+const sitemapEntries = routes
+  .map((route) => {
+    const isDetail =
+      route.path.startsWith('/servicios/') ||
+      route.path.startsWith('/proyectos/') ||
+      route.path.startsWith('/recursos/');
+    const priority = route.path === '/' ? '1.0' : isDetail ? '0.7' : '0.6';
+    const changefreq = route.type === 'article' ? 'monthly' : route.path === '/' ? 'weekly' : 'monthly';
+    return [
+      '  <url>',
+      `    <loc>${SITE}${route.path}</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      `    <changefreq>${changefreq}</changefreq>`,
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+    ].join('\n');
+  })
+  .join('\n');
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap);
 
 fs.rmSync(SSR_DIR, { recursive: true, force: true });
-console.log('prerender completado; dist-ssr eliminado');
+console.log(`prerender completado: ${routes.length} rutas + 404; dist-ssr eliminado`);
